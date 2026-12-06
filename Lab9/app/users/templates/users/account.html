@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Account - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card w-100 p-4 shadow-sm" style="max-width: 650px; margin: 0 auto;">
+        <h2 class="mb-2">Welcome, {{ user.username }}!</h2>
+        <p class="text-muted mb-1">You have successfully logged in to your profile.</p>
+        <p class="mb-4"><strong>Email:</strong> {{ user.email }}</p>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('users.profile') }}" class="btn btn-outline-primary btn-sm">Cookies &amp; Theme Settings</a>
+            <a href="{{ url_for('users.users_list') }}" class="btn btn-outline-secondary btn-sm">Users List</a>
+            <form method="post" action="{{ url_for('users.logout') }}" class="d-inline">
+                <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
