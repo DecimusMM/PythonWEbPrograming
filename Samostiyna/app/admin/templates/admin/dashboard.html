@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Панель адміністратора (Admin Dashboard)</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card w-100 p-3 text-center bg-light">
+                <div class="text-muted small">Користувачів</div>
+                <div class="fs-3 fw-bold text-primary">{{ users|length }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card w-100 p-3 text-center bg-light">
+                <div class="text-muted small">Публікацій</div>
+                <div class="fs-3 fw-bold text-success">{{ posts|length }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card w-100 p-3 text-center bg-light">
+                <div class="text-muted small">Коментарів</div>
+                <div class="fs-3 fw-bold text-info">{{ comments|length }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card w-100 p-3 text-center bg-light">
+                <div class="text-muted small">Вподобань</div>
+                <div class="fs-3 fw-bold text-danger">{{ likes_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-2">Користувачі</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Username</th><th>Email</th><th>Роль</th><th>Дія</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td><a href="{{ url_for('users.public_profile', username=u.username) }}">{{ u.username }}</a></td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge {{ 'bg-danger' if u.is_admin else 'bg-secondary' }}">{{ u.role }}</span></td>
+                    <td>
+                        {% if u.id != current_user.id %}
+                        <form method="post" action="{{ url_for('admin.toggle_user_role', user_id=u.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-primary btn-sm py-0">Змінити роль</button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted small">Поточний адмін</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mb-2">Публікації</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Заголовок</th><th>Автор</th><th>Статус</th><th>Дії</th></tr>
+            </thead>
+            <tbody>
+                {% for p in posts %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td><a href="{{ url_for('posts.detail_post', id=p.id) }}">{{ p.title }}</a></td>
+                    <td>{{ p.user.username if p.user else 'Anonymous' }}</td>
+                    <td><span class="badge {{ 'bg-success' if p.is_active else 'bg-secondary' }}">{{ 'Active' if p.is_active else 'Hidden' }}</span></td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.toggle_post_active', post_id=p.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-warning btn-sm py-0">Приховати/Показати</button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin.delete_post', post_id=p.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mb-2">Останні коментарі</h4>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Автор</th><th>Публікація</th><th>Коментар</th><th>Дія</th></tr>
+            </thead>
+            <tbody>
+                {% for c in comments %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>{{ c.user.username }}</td>
+                    <td>{{ c.post.title }}</td>
+                    <td>{{ c.content[:80] }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.delete_comment', comment_id=c.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Сповіщення{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Мої сповіщення</h2>
+        <form method="post" action="{{ url_for('users.mark_notifications_read') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Позначити всі прочитаними</button>
+        </form>
+    </div>
+
+    <div class="list-group">
+        {% for n in notifications %}
+            <div class="list-group-item d-flex justify-content-between align-items-center {{ '' if n.is_read else 'list-group-item-info fw-semibold' }}">
+                <div>
+                    {{ n.message }}
+                    {% if n.link %}
+                        <a href="{{ n.link }}" class="ms-2 small">Перейти &rarr;</a>
+                    {% endif %}
+                </div>
+                <span class="small text-muted">{{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '' }}</span>
+            </div>
+        {% else %}
+            <div class="alert alert-light border">Поки що немає сповіщень.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

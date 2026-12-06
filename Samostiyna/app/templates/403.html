@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}403 - Forbidden{% endblock %}
+
+{% block content %}
+<div class="container text-center mt-5">
+    <h1 class="display-4 text-warning">403</h1>
+    <h2>Access Denied / Доступ заборонено</h2>
+    <p class="lead">У вас недостатньо прав для виконання цієї дії або перегляду сторінки.</p>
+    <a href="{{ url_for('posts.all_posts') }}" class="btn btn-primary mt-3">До стрічки публікацій</a>
+</div>
+{% endblock %}
